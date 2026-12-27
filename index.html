@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Build &amp; Host Your Website Free — Antigravity Onboarding</title>
+  <meta name="description" content="A beginner-friendly, step-by-step guide to building a personal portfolio website with Antigravity, saving it to GitHub, and hosting it free on Cloudflare.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --bg-elevated: #11151d;
+      --bg-panel: #161b25;
+      --bg-code: #0c0f16;
+      --bg-hover: #1d2432;
+      --border: #242c3c;
+      --border-strong: #334056;
+      --text: #eef2f7;
+      --text-secondary: #b4bfd0;
+      --text-muted: #8694a9;
+      --accent: #38bdf8;
+      --accent-hover: #5ccbff;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-border: rgba(56, 189, 248, 0.35);
+      --accent-ink: #04131c;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.12);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.1);
+      --warning-border: rgba(251, 191, 36, 0.3);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.38);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.11), transparent 70%),
+        radial-gradient(ellipse 60% 35% at 90% 100%, rgba(52, 211, 153, 0.05), transparent 65%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 100;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration-thickness: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.1em 0.38em;
+      border-radius: 5px;
+      color: #dbeafe;
+      word-break: break-word;
+    }
+
+    /* Sticky Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, scale 120ms ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-panel);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-ghost:active {
+      scale: 0.97;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .progress-track {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0 solid;
+      overflow: clip;
+      width: 100%;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: #1d2433;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      container-type: inline-size;
+    }
+
+    .progress-track::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    .progress-track::-webkit-progress-value {
+      background: linear-gradient(90deg, #0ea5e9, var(--accent), var(--success));
+      border-radius: var(--radius-pill);
+      transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-track::-moz-progress-bar {
+      background: linear-gradient(90deg, #0ea5e9, var(--accent), var(--success));
+      border-radius: var(--radius-pill);
+      transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-meta {
+      flex-shrink: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+      flex: 1;
+    }
+
+    .hero-intro {
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .hero-intro h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.45rem, 4.5vw, 2.05rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .hero-intro p {
+      margin: 0 auto;
+      max-width: 58ch;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Step Dots Navigation */
+    .stepper {
+      margin-bottom: 1.25rem;
+      padding: 0.85rem 0.65rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .stepper-inner {
+      position: relative;
+    }
+
+    .stepper-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      position: relative;
+      gap: 0.25rem;
+    }
+
+    .stepper-line {
+      position: absolute;
+      top: 18px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stepper-line-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stepper-item {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .step-dot {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.1rem 0.15rem;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      transition: color 160ms ease, scale 120ms ease;
+    }
+
+    .step-dot:active {
+      scale: 0.95;
+    }
+
+    .step-dot-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      color: var(--text-secondary);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .step-dot:hover .step-dot-circle {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .step-dot[aria-current="step"] .step-dot-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .step-dot[aria-current="step"] {
+      color: var(--text);
+    }
+
+    .step-dot.is-complete:not([aria-current="step"]) .step-dot-circle {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .step-dot-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Step Card */
+    .step-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .step-panel {
+      padding: 1.25rem;
+    }
+
+    .step-panel[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .step-panel.is-entering {
+        animation: panel-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+    }
+
+    @keyframes panel-enter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-eyebrow.is-finish {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .step-heading {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.3rem, 3.8vw, 1.65rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .step-heading:focus {
+      outline: none;
+    }
+
+    .step-lead {
+      margin: 0 0 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Info Grid: What / Why */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .info-box {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .info-box-title {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .info-box p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Callout boxes */
+    .callout {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin: 1rem 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .callout.is-tip {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .callout.is-warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+      color: var(--accent);
+    }
+
+    .callout.is-tip .callout-icon {
+      color: var(--success);
+    }
+
+    .callout.is-warn .callout-icon {
+      color: var(--warning);
+    }
+
+    .callout p {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    /* Section subheadings inside steps */
+    .sub-heading {
+      margin: 1.4rem 0 0.65rem;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Numbered Exact Clicks */
+    .click-steps {
+      list-style: none;
+      counter-reset: clickstep;
+      margin: 0.5rem 0 1.25rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .click-steps li {
+      counter-increment: clickstep;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .click-steps li::before {
+      content: counter(clickstep);
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 0.08rem;
+    }
+
+    .click-steps strong {
+      color: var(--text);
+    }
+
+    .click-path {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #dbeafe;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+    }
+
+    /* Action CTA Link Buttons */
+    .btn-primary, .btn-secondary, .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, scale 120ms ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: var(--accent-ink);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.26);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: var(--danger);
+    }
+
+    .btn-primary:active, .btn-secondary:active, .btn-danger:active {
+      scale: 0.97;
+    }
+
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      scale: 1;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.9rem 0 1.25rem;
+    }
+
+    /* Plan / Feature mini cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .mini-card {
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .mini-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-card h4 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .pill.is-blue {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Copyable Code / Prompt Block */
+    .copy-block {
+      margin: 0.75rem 0 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .copy-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.7rem 0.55rem 0.9rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .copy-block-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 32px;
+      padding: 0.3rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, scale 120ms ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .copy-btn:active {
+      scale: 0.96;
+    }
+
+    .copy-btn.is-copied {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .copy-pre {
+      margin: 0;
+      padding: 0.95rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-pre.is-commands {
+      white-space: pre;
+      word-break: normal;
+    }
+
+    .copy-pre.is-scrollable {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    /* Follow-up prompt cards */
+    .followup-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+      margin: 0.6rem 0 1.25rem;
+    }
+
+    .followup-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+    }
+
+    .followup-text {
+      font-size: 0.86rem;
+      color: #dbeafe;
+      min-width: 0;
+    }
+
+    /* Username Helper */
+    .helper-field {
+      margin: 0.75rem 0;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .helper-field label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .helper-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-code);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      transition: border-color 150ms ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .helper-hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Checklist Fieldset */
+    .checklist {
+      margin: 1.4rem 0 0;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: rgba(22, 27, 37, 0.7);
+    }
+
+    .checklist-legend {
+      width: 100%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .checklist-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .checklist-count.is-all-done {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .check-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .check-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-height: 46px;
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .check-row:hover {
+      background: #121722;
+      border-color: var(--border-strong);
+    }
+
+    .check-row.is-checked {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: var(--success-border);
+    }
+
+    .check-input {
+      appearance: none;
+      -webkit-appearance: none;
+      margin: 0.12rem 0 0;
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-elevated);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .check-input::after {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border-left: 2.3px solid var(--accent-ink);
+      border-bottom: 2.3px solid var(--accent-ink);
+      transform: rotate(-45deg) translate(0.5px, -1px) scale(0);
+      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-input:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .check-input:checked::after {
+      transform: rotate(-45deg) translate(0.5px, -1px) scale(1);
+    }
+
+    .check-text {
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.45;
+      transition: color 140ms ease;
+    }
+
+    .check-row.is-checked .check-text {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(52, 211, 153, 0.55);
+    }
+
+    /* Card Navigation Footer */
+    .step-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: rgba(12, 15, 22, 0.75);
+      border-top: 1px solid var(--border);
+    }
+
+    .step-nav-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    /* Finish / Summary Screen */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .summary-card {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .summary-card.is-complete {
+      border-color: var(--success-border);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), var(--bg-panel));
+    }
+
+    .summary-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .summary-card.is-complete .summary-badge {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .summary-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .summary-body h3 {
+      margin: 0 0 0.2rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .summary-body p {
+      margin: 0 0 0.45rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-link-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .summary-link-btn:hover {
+      color: var(--accent-hover);
+    }
+
+    .next-ideas {
+      list-style: none;
+      margin: 0.65rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+
+    .next-ideas li {
+      padding: 0.8rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .next-ideas strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      text-align: center;
+      padding: 1rem 1rem 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translate(-50%, 16px);
+      z-index: 90;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-pill);
+      background: #172030;
+      border: 1px solid var(--success-border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Native Dialog */
+    dialog.confirm-dialog {
+      max-width: min(420px, calc(100vw - 2rem));
+      width: 100%;
+      padding: 1.35rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog.confirm-dialog::backdrop {
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog.confirm-dialog h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+
+    dialog.confirm-dialog p {
+      margin: 0 0 1.2rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive Desktop Enhancements */
+    @media (min-width: 640px) {
+      .header-inner {
+        padding: 0.85rem 1.5rem 0.75rem;
+      }
+
+      .container {
+        padding: 2rem 1.5rem 3.5rem;
+      }
+
+      .stepper {
+        padding: 1rem 1.25rem;
+      }
+
+      .step-dot-label {
+        font-size: 0.78rem;
+      }
+
+      .step-panel {
+        padding: 2rem;
+      }
+
+      .step-nav {
+        padding: 1.1rem 2rem;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .compare-grid.is-three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .next-ideas {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .helper-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .brand-subtitle {
+        display: none;
+      }
+      .step-dot-label {
+        font-size: 0.66rem;
+      }
+      .step-nav .btn-label {
+        font-size: 0.88rem;
+      }
+      .step-nav-status {
+        font-size: 0.76rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#wizard-main" class="skip-link visually-hidden">Skip to guide</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Antigravity Onboarding</span>
+            <span class="brand-subtitle">Build &amp; Host Your Website Free</span>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="restart-btn" aria-label="Restart guide and clear progress">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Restart
+        </button>
+      </div>
+      <div class="progress-wrap">
+        <progress id="overall-progress" class="progress-track" max="100" value="0" aria-label="Overall onboarding progress"></progress>
+        <span class="progress-meta" id="progress-label">0% done</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="wizard-main" class="container">
+    <div class="hero-intro">
+      <h1>Build &amp; Host Your Website Free — Antigravity Onboarding</h1>
+      <p>No coding background needed. Follow these 4 short steps to build a portfolio website with AI, save it online on GitHub, and publish it free on Cloudflare. Your progress saves automatically in this browser.</p>
+    </div>
+
+    <nav class="stepper" aria-label="Onboarding steps">
+      <div class="stepper-inner">
+        <div class="stepper-line" aria-hidden="true">
+          <div class="stepper-line-fill" id="stepper-line-fill"></div>
+        </div>
+        <ol class="stepper-list" role="list">
+        <li class="stepper-item">
+          <button type="button" class="step-dot" data-go-step="0" aria-current="step">
+            <span class="step-dot-circle" data-dot-circle="0">1</span>
+            <span class="step-dot-label">Install</span>
+          </button>
+        </li>
+        <li class="stepper-item">
+          <button type="button" class="step-dot" data-go-step="1">
+            <span class="step-dot-circle" data-dot-circle="1">2</span>
+            <span class="step-dot-label">Build</span>
+          </button>
+        </li>
+        <li class="stepper-item">
+          <button type="button" class="step-dot" data-go-step="2">
+            <span class="step-dot-circle" data-dot-circle="2">3</span>
+            <span class="step-dot-label">GitHub</span>
+          </button>
+        </li>
+        <li class="stepper-item">
+          <button type="button" class="step-dot" data-go-step="3">
+            <span class="step-dot-circle" data-dot-circle="3">4</span>
+            <span class="step-dot-label">Host</span>
+          </button>
+        </li>
+        <li class="stepper-item">
+          <button type="button" class="step-dot" data-go-step="4">
+            <span class="step-dot-circle" data-dot-circle="4">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+            <span class="step-dot-label">Finish</span>
+          </button>
+        </li>
+      </ol>
+      </div>
+    </nav>
+
+    <div class="step-card">
+      <!-- STEP 1 -->
+      <section class="step-panel" id="step-0" data-step="0" aria-labelledby="step-0-title">
+        <span class="step-eyebrow">Step 1 of 4</span>
+        <h2 class="step-heading" id="step-0-title" tabindex="-1">Download Antigravity</h2>
+        <p class="step-lead">Install the Antigravity app on your computer and sign in with your Google account so you are ready to build your site using plain-English prompts.</p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <h3 class="info-box-title">What you'll do</h3>
+            <p>Download Antigravity from the official website, install it like any normal app, and sign in with Google.</p>
+          </div>
+          <div class="info-box">
+            <h3 class="info-box-title">Why it matters</h3>
+            <p>Antigravity creates, edits, and organizes all your website files automatically inside a folder — so you can focus on ideas instead of syntax.</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-primary" href="https://antigravity.google.com" target="_blank" rel="noopener noreferrer">
+            Open antigravity.google.com
+            <span class="visually-hidden">(opens in a new tab)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+
+        <h3 class="sub-heading">Exact clicks</h3>
+        <ol class="click-steps">
+          <li><div>Go to <strong>https://antigravity.google.com</strong> and click the <strong>Download</strong> button for your computer (Windows, macOS, or Linux).</div></li>
+          <li><div>Open the downloaded installer file and follow the on-screen prompts to finish installing.</div></li>
+          <li><div>Launch <strong>Antigravity</strong>, click <strong>Sign in with Google</strong>, and choose your Google account in the browser window that opens.</div></li>
+          <li><div>Once signed in, click <strong>Open Folder</strong> (or create a new empty folder named <code>my-portfolio</code> on your Desktop/Documents and open it).</div></li>
+        </ol>
+
+        <div class="compare-grid">
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <h4>Free Antigravity Plan</h4>
+              <span class="pill">Free</span>
+            </div>
+            <p>Works great for this entire guide! Enough to build, preview, and polish your personal portfolio website at zero cost.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <h4>Paid Google AI Plan</h4>
+              <span class="pill is-blue">Optional</span>
+            </div>
+            <p>Gives you higher usage limits and access to additional models if you later build larger apps or work every day.</p>
+          </div>
+        </div>
+
+        <fieldset class="checklist" data-step-checklist="0">
+          <legend class="checklist-legend">
+            <span>Step 1 Checklist</span>
+            <span class="checklist-count" data-count-for="0">0 / 3 done</span>
+          </legend>
+          <div class="check-items">
+            <label class="check-row" for="chk-1-1">
+              <input class="check-input" type="checkbox" id="chk-1-1" data-check="1-1">
+              <span class="check-text">Downloaded Antigravity from antigravity.google.com</span>
+            </label>
+            <label class="check-row" for="chk-1-2">
+              <input class="check-input" type="checkbox" id="chk-1-2" data-check="1-2">
+              <span class="check-text">Installed and opened the app on my computer</span>
+            </label>
+            <label class="check-row" for="chk-1-3">
+              <input class="check-input" type="checkbox" id="chk-1-3" data-check="1-3">
+              <span class="check-text">Signed in with my Google account</span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step-panel" id="step-1" data-step="1" aria-labelledby="step-1-title" hidden>
+        <span class="step-eyebrow">Step 2 of 4</span>
+        <h2 class="step-heading" id="step-1-title" tabindex="-1">Build your website using prompts</h2>
+        <p class="step-lead">Pick the <strong>Helium</strong> model, paste the ready-made portfolio prompt below, swap in your details, and watch Antigravity build your site in minutes.</p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <h3 class="info-box-title">What you'll do</h3>
+            <p>Select <strong>Helium</strong> in the model picker, paste one complete prompt with your details, preview the result, and refine it with follow-up messages.</p>
+          </div>
+          <div class="info-box">
+            <h3 class="info-box-title">Why it matters</h3>
+            <p>A clear, detailed prompt gives you a polished, mobile-friendly site on the very first try — with clean files ready to publish anywhere.</p>
+          </div>
+        </div>
+
+        <div class="callout is-tip">
+          <span class="callout-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </span>
+          <p><strong>Pick the Helium model:</strong> In Antigravity's model picker (near the chat input), select <strong>Helium</strong>. It is fast and really good for building clean websites.</p>
+        </div>
+
+        <h3 class="sub-heading">Exact clicks</h3>
+        <ol class="click-steps">
+          <li><div>Make sure your empty project folder (for example, <code>my-portfolio</code>) is open in Antigravity.</div></li>
+          <li><div>Click the <strong>model picker</strong> dropdown in the chat panel and choose <strong>Helium</strong>.</div></li>
+          <li><div>Click <strong>Copy prompt</strong> below, paste it into the chat box, and <strong>replace the <code>[bracket placeholders]</code></strong> with your own details. (Anything you leave blank gets sensible defaults.)</div></li>
+          <li><div>Press <strong>Enter</strong> and wait while the agent creates <code>index.html</code>, <code>style.css</code>, and <code>script.js</code>.</div></li>
+          <li><div>When it finishes, double-click <code>index.html</code> in your folder (or follow the agent's preview instructions) to open your new website in a browser.</div></li>
+          <li><div>Want tweaks? Just reply in plain English to iterate on the design or add content.</div></li>
+        </ol>
+
+        <div class="copy-block">
+          <div class="copy-block-header">
+            <span class="copy-block-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Portfolio Prompt (copy &amp; fill in brackets)
+            </span>
+            <button type="button" class="copy-btn" data-copy-target="portfolio-prompt">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+          <pre class="copy-pre is-scrollable" id="portfolio-prompt">Build a complete personal portfolio website for me in this folder.
+My details: Name [YOUR NAME], Role [e.g. QA Engineer / Web Developer], Location [CITY, COUNTRY], Email [YOUR EMAIL], GitHub [YOUR GITHUB URL], LinkedIn [YOUR LINKEDIN URL].
+About me: [2-3 sentences about your experience and skills]
+My skills: [list 6-10 skills]
+My projects: 1) [Project name] - [one line description] - [link] 2) [Project name] - [one line description] - [link] 3) [Project name] - [one line description] - [link]
+Requirements:
+- Single-page portfolio with sections: hero with my name, role and a short tagline; about me; skills as cards or chips; projects as cards with title, description and link; experience or services; contact section with email and social links; footer.
+- Modern clean design, dark theme with one accent color, good typography, generous spacing. No stock-photo clichés.
+- Fully responsive, mobile first. Works well on phone and desktop.
+- Smooth scroll navigation with sticky header, subtle scroll animations, hover effects on cards and buttons.
+- SEO: proper title, meta description, Open Graph tags.
+- Accessible: semantic HTML, alt text, good color contrast, keyboard friendly.
+- Tech: plain HTML, CSS and JavaScript in index.html, style.css, script.js. No build step, no frameworks, no external dependencies except Google Fonts. It must work by opening index.html and deploy as static files.
+- Add a downloadable resume button linking to resume.pdf (placeholder if file missing).
+- After building, tell me how to preview it locally and list the files you created.
+Do not ask me questions. Use sensible defaults for anything I left blank and build the complete site now.</pre>
+        </div>
+
+        <h3 class="sub-heading">Follow-up prompts to iterate</h3>
+        <p style="margin:0 0 0.5rem;font-size:0.9rem;color:var(--text-secondary);">After previewing, try copy-pasting any of these follow-ups to personalize your site:</p>
+        <div class="followup-list">
+          <div class="followup-item">
+            <span class="followup-text" id="fu-colors">Change the accent color to emerald green and make the background slightly warmer.</span>
+            <button type="button" class="copy-btn" data-copy-target="fu-colors">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+          <div class="followup-item">
+            <span class="followup-text" id="fu-projects">Add a 4th project card called "Weather App" with a short description and a live demo link.</span>
+            <button type="button" class="copy-btn" data-copy-target="fu-projects">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+          <div class="followup-item">
+            <span class="followup-text" id="fu-mobile">Make the mobile view even cleaner: check spacing, button tap sizes, and add a hamburger menu.</span>
+            <button type="button" class="copy-btn" data-copy-target="fu-mobile">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <fieldset class="checklist" data-step-checklist="1">
+          <legend class="checklist-legend">
+            <span>Step 2 Checklist</span>
+            <span class="checklist-count" data-count-for="1">0 / 4 done</span>
+          </legend>
+          <div class="check-items">
+            <label class="check-row" for="chk-2-1">
+              <input class="check-input" type="checkbox" id="chk-2-1" data-check="2-1">
+              <span class="check-text">Helium selected in the Antigravity model picker</span>
+            </label>
+            <label class="check-row" for="chk-2-2">
+              <input class="check-input" type="checkbox" id="chk-2-2" data-check="2-2">
+              <span class="check-text">Prompt pasted with my details filled in</span>
+            </label>
+            <label class="check-row" for="chk-2-3">
+              <input class="check-input" type="checkbox" id="chk-2-3" data-check="2-3">
+              <span class="check-text">Site generated (index.html, style.css, script.js created)</span>
+            </label>
+            <label class="check-row" for="chk-2-4">
+              <input class="check-input" type="checkbox" id="chk-2-4" data-check="2-4">
+              <span class="check-text">Previewed my website in the browser</span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step-panel" id="step-2" data-step="2" aria-labelledby="step-2-title" hidden>
+        <span class="step-eyebrow">Step 3 of 4</span>
+        <h2 class="step-heading" id="step-2-title" tabindex="-1">Push code to GitHub</h2>
+        <p class="step-lead">Save your website files safely online so you have a full backup, version history, and an easy connection to free hosting.</p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <h3 class="info-box-title">What is GitHub?</h3>
+            <p>GitHub stores your code online with <strong>version history</strong>: every change you save is recorded, so you can always go back, share your work, and collaborate. It is free for both public and private repositories.</p>
+          </div>
+          <div class="info-box">
+            <h3 class="info-box-title">Why it matters</h3>
+            <p>Once your code is on GitHub, Cloudflare can publish your website automatically every time you push a new update.</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-primary" href="https://github.com/signup" target="_blank" rel="noopener noreferrer">
+            Create free GitHub account
+            <span class="visually-hidden">(opens in a new tab)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+
+        <h3 class="sub-heading">Exact clicks</h3>
+        <ol class="click-steps">
+          <li><div>Go to <strong>https://github.com/signup</strong> and create a free account (skip this if you already have one).</div></li>
+          <li><div>Click the <strong>+</strong> button (top-right) and choose <strong>New repository</strong>.</div></li>
+          <li><div>Set <strong>Repository name</strong> to <code>my-portfolio</code>, select <strong>Public</strong>, and leave <strong>Add a README file</strong> unchecked (no README).</div></li>
+          <li><div>Click the green <strong>Create repository</strong> button.</div></li>
+          <li><div>In Antigravity, open the <strong>Terminal</strong> inside your website folder, paste the commands below, and press <strong>Enter</strong>.</div></li>
+        </ol>
+
+        <div class="helper-field">
+          <label for="gh-username">Optional shortcut: enter your GitHub username to auto-fill the command</label>
+          <div class="helper-row">
+            <input type="text" id="gh-username" class="text-input" placeholder="YOUR-USERNAME" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="helper-hint">Leave blank to keep <code>YOUR-USERNAME</code> and replace it manually before running. If GitHub asks you to sign in, follow the browser pop-up to authorize.</p>
+        </div>
+
+        <div class="copy-block">
+          <div class="copy-block-header">
+            <span class="copy-block-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+              First-time upload (Antigravity terminal)
+            </span>
+            <button type="button" class="copy-btn" data-copy-target="git-init-cmds">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+          <pre class="copy-pre is-commands" id="git-init-cmds">git init
+git add .
+git commit -m "First version of my portfolio"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/my-portfolio.git
+git push -u origin main</pre>
+        </div>
+
+        <div class="callout is-warn">
+          <span class="callout-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </span>
+          <p><strong>Remember:</strong> Replace <code>YOUR-USERNAME</code> with your actual GitHub username, and <strong>sign in when asked</strong>. After running these commands, refresh your GitHub repo page — your website files should appear there!</p>
+        </div>
+
+        <h3 class="sub-heading">Future updates (after editing your site)</h3>
+        <p style="margin:0 0 0.5rem;font-size:0.9rem;color:var(--text-secondary);">Whenever you ask Antigravity to change your site later, run these 3 lines to save and publish the update:</p>
+        <div class="copy-block">
+          <div class="copy-block-header">
+            <span class="copy-block-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+              Save &amp; push future changes
+            </span>
+            <button type="button" class="copy-btn" data-copy-target="git-update-cmds">
+              <span class="copy-btn-icon" aria-hidden="true"></span>
+              <span class="copy-btn-text">Copy</span>
+            </button>
+          </div>
+          <pre class="copy-pre is-commands" id="git-update-cmds">git add .
+git commit -m "describe change"
+git push</pre>
+        </div>
+
+        <fieldset class="checklist" data-step-checklist="2">
+          <legend class="checklist-legend">
+            <span>Step 3 Checklist</span>
+            <span class="checklist-count" data-count-for="2">0 / 4 done</span>
+          </legend>
+          <div class="check-items">
+            <label class="check-row" for="chk-3-1">
+              <input class="check-input" type="checkbox" id="chk-3-1" data-check="3-1">
+              <span class="check-text">Created a free GitHub account (or signed in)</span>
+            </label>
+            <label class="check-row" for="chk-3-2">
+              <input class="check-input" type="checkbox" id="chk-3-2" data-check="3-2">
+              <span class="check-text">Created new repo named my-portfolio (public, no README)</span>
+            </label>
+            <label class="check-row" for="chk-3-3">
+              <input class="check-input" type="checkbox" id="chk-3-3" data-check="3-3">
+              <span class="check-text">Replaced YOUR-USERNAME and ran the git commands</span>
+            </label>
+            <label class="check-row" for="chk-3-4">
+              <input class="check-input" type="checkbox" id="chk-3-4" data-check="3-4">
+              <span class="check-text">Confirmed my files show up on GitHub</span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step-panel" id="step-3" data-step="3" aria-labelledby="step-3-title" hidden>
+        <span class="step-eyebrow">Step 4 of 4</span>
+        <h2 class="step-heading" id="step-3-title" tabindex="-1">Host free on Cloudflare</h2>
+        <p class="step-lead">Connect your GitHub repository to Cloudflare so your website gets a live, secure web address that updates automatically every time you push.</p>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <h3 class="info-box-title">What you'll do</h3>
+            <p>Create a free Cloudflare account, link your <code>my-portfolio</code> GitHub repo, and click Deploy to go live on the internet.</p>
+          </div>
+          <div class="info-box">
+            <h3 class="info-box-title">Why it matters</h3>
+            <p>Your site becomes fast worldwide, gets free HTTPS security, and <strong>auto-deploys on every GitHub push</strong> with zero server management.</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-primary" href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">
+            Create free Cloudflare account
+            <span class="visually-hidden">(opens in a new tab)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+
+        <h3 class="sub-heading">Quick guide to Cloudflare's free building blocks</h3>
+        <div class="compare-grid is-three">
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <h4>Workers</h4>
+              <span class="pill">Free tier</span>
+            </div>
+            <p>Host web apps, APIs, and dynamic backends directly on Cloudflare's network.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <h4>D1</h4>
+              <span class="pill">Free tier</span>
+            </div>
+            <p>A built-in database for storing structured data like users, posts, or form entries.</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-head">
+              <h4>R2</h4>
+              <span class="pill">Free tier</span>
+            </div>
+            <p>File storage for images, PDFs, uploads, and media assets.</p>
+          </div>
+        </div>
+
+        <h3 class="sub-heading">Option A: Static portfolio site (Recommended for this guide)</h3>
+        <ol class="click-steps">
+          <li><div>Log in to Cloudflare and open the exact menu path:
+            <div class="click-path">Workers &amp; Pages &gt; Create &gt; Pages &gt; Connect to Git</div>
+          </div></li>
+          <li><div>Authorize GitHub when prompted, then pick your <code>my-portfolio</code> repository.</div></li>
+          <li><div>Leave the build settings blank (since your site is plain HTML, CSS, and JS) and click <strong>Save and Deploy</strong>.</div></li>
+          <li><div>In under a minute, your site goes live on a free <code>yoursite.pages.dev</code> subdomain — and auto-deploys on every GitHub push!</div></li>
+        </ol>
+
+        <h3 class="sub-heading">Option B: React or full-stack app with a database</h3>
+        <div class="mini-card" style="margin-bottom:1rem;">
+          <p>When you later build an interactive app or API, use <strong>Workers</strong> instead of static Pages. You get a free <code>appname.yourprefix.workers.dev</code> subdomain, and you can add <strong>D1 database</strong> and <strong>R2 bucket</strong> bindings right in your Worker settings — still on free tiers.</p>
+        </div>
+
+        <h3 class="sub-heading">Optional: Connect your own custom domain</h3>
+        <div class="callout is-tip">
+          <span class="callout-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </span>
+          <p><strong>Custom domain (optional):</strong> Buy a domain from <strong>Cloudflare Registrar</strong> or anywhere else, add it to Cloudflare, then link it to your Pages project or Worker under <strong>Custom domains</strong>. Free HTTPS is enabled automatically.</p>
+        </div>
+
+        <fieldset class="checklist" data-step-checklist="3">
+          <legend class="checklist-legend">
+            <span>Step 4 Checklist</span>
+            <span class="checklist-count" data-count-for="3">0 / 4 done</span>
+          </legend>
+          <div class="check-items">
+            <label class="check-row" for="chk-4-1">
+              <input class="check-input" type="checkbox" id="chk-4-1" data-check="4-1">
+              <span class="check-text">Created a free Cloudflare account</span>
+            </label>
+            <label class="check-row" for="chk-4-2">
+              <input class="check-input" type="checkbox" id="chk-4-2" data-check="4-2">
+              <span class="check-text">Connected my GitHub repo via Workers &amp; Pages &gt; Create &gt; Pages</span>
+            </label>
+            <label class="check-row" for="chk-4-3">
+              <input class="check-input" type="checkbox" id="chk-4-3" data-check="4-3">
+              <span class="check-text">Deployed and opened my live .pages.dev (or .workers.dev) URL</span>
+            </label>
+            <label class="check-row" for="chk-4-4">
+              <input class="check-input" type="checkbox" id="chk-4-4" data-check="4-4">
+              <span class="check-text">(Optional) Added a custom domain under Custom domains</span>
+            </label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- FINISH SUMMARY -->
+      <section class="step-panel" id="step-4" data-step="4" aria-labelledby="step-4-title" hidden>
+        <span class="step-eyebrow is-finish">All Set — Summary</span>
+        <h2 class="step-heading" id="step-4-title" tabindex="-1">You built &amp; launched your website!</h2>
+        <p class="step-lead" id="finish-lead">Here is a live summary of your progress across all four milestones, plus ideas for what to build next.</p>
+
+        <div class="summary-grid">
+          <div class="summary-card" id="sum-built">
+            <div class="summary-badge" aria-hidden="true">1</div>
+            <div class="summary-body">
+              <h3>Site built with Antigravity</h3>
+              <p id="sum-built-text">Installed Antigravity, picked the Helium model, generated your portfolio, and previewed it locally.</p>
+              <button type="button" class="summary-link-btn" data-go-step="1">Review Steps 1–2</button>
+            </div>
+          </div>
+
+          <div class="summary-card" id="sum-github">
+            <div class="summary-badge" aria-hidden="true">2</div>
+            <div class="summary-body">
+              <h3>Code saved on GitHub</h3>
+              <p id="sum-github-text">Backed up in your <code>my-portfolio</code> repository with full version history.</p>
+              <button type="button" class="summary-link-btn" data-go-step="2">Review Step 3</button>
+            </div>
+          </div>
+
+          <div class="summary-card" id="sum-cloudflare">
+            <div class="summary-badge" aria-hidden="true">3</div>
+            <div class="summary-body">
+              <h3>Live on Cloudflare</h3>
+              <p id="sum-cloudflare-text">Hosted free with HTTPS and automatic deploys every time you push to GitHub.</p>
+              <button type="button" class="summary-link-btn" data-go-step="3">Review Step 4</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-heading">Next steps ideas</h3>
+        <ul class="next-ideas">
+          <li>
+            <strong>Add your real resume.pdf</strong>
+            Drop your PDF file into the project folder as <code>resume.pdf</code>, then push to GitHub so the download button works live.
+          </li>
+          <li>
+            <strong>Polish &amp; share your link</strong>
+            Ask Antigravity to refine copy, add project screenshots, or fine-tune SEO tags, then share your URL on LinkedIn and GitHub.
+          </li>
+          <li>
+            <strong>Connect a custom domain</strong>
+            Grab a personal domain (like <code>yourname.com</code>) via Cloudflare Registrar and link it under Custom domains for free HTTPS.
+          </li>
+          <li>
+            <strong>Level up to full-stack apps</strong>
+            Try building a small web app using <strong>Cloudflare Workers</strong>, a <strong>D1 database</strong>, and <strong>R2 file storage</strong> — all free to start.
+          </li>
+        </ul>
+
+        <div class="action-row" style="margin-top:1.4rem; margin-bottom:0;">
+          <button type="button" class="btn-secondary" id="finish-restart-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            Restart guide
+          </button>
+          <a class="btn-primary" href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer">
+            Open Cloudflare Dashboard
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Wizard Footer Navigation -->
+      <div class="step-nav">
+        <button type="button" class="btn-secondary" id="prev-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span class="btn-label">Back</span>
+        </button>
+
+        <span class="step-nav-status" id="nav-status" aria-live="polite">Step 1 of 4</span>
+
+        <button type="button" class="btn-primary" id="next-btn">
+          <span class="btn-label">Next</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Progress is stored locally in your browser (<code>localStorage</code>) with no tracking or external requests.
+  </footer>
+
+  <!-- Live region for screen reader announcements -->
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Visual toast -->
+  <div id="toast" class="toast" aria-hidden="true">Copied to clipboard!</div>
+
+  <!-- Restart confirmation dialog -->
+  <dialog id="restart-dialog" class="confirm-dialog" aria-labelledby="restart-dialog-title">
+    <h2 id="restart-dialog-title">Restart this guide?</h2>
+    <p>This will uncheck all checklist items, clear your optional GitHub username, and return to Step 1.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-secondary" id="cancel-restart-btn">Cancel</button>
+      <button type="button" class="btn-danger" id="confirm-restart-btn">Yes, restart</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'antigravity_onboarding_v1';
+      const TOTAL_PANELS = 5; // 0..3 are Steps 1-4, 4 is Finish screen
+
+      const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      const CHECK_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      const defaultState = {
+        currentStep: 0,
+        checks: {},
+        githubUsername: ''
+      };
+
+      let state = loadState();
+      let toastTimer = null;
+
+      // DOM elements
+      const panels = Array.from(document.querySelectorAll('.step-panel'));
+      const dotButtons = Array.from(document.querySelectorAll('.step-dot'));
+      const checkboxes = Array.from(document.querySelectorAll('.check-input'));
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const navStatus = document.getElementById('nav-status');
+      const progressEl = document.getElementById('overall-progress');
+      const progressLabel = document.getElementById('progress-label');
+      const stepperLineFill = document.getElementById('stepper-line-fill');
+      const ghInput = document.getElementById('gh-username');
+      const gitInitCmds = document.getElementById('git-init-cmds');
+      const srAnnouncer = document.getElementById('sr-announcer');
+      const toastEl = document.getElementById('toast');
+      const restartDialog = document.getElementById('restart-dialog');
+      const restartBtn = document.getElementById('restart-btn');
+      const finishRestartBtn = document.getElementById('finish-restart-btn');
+      const cancelRestartBtn = document.getElementById('cancel-restart-btn');
+      const confirmRestartBtn = document.getElementById('confirm-restart-btn');
+
+      const stepCheckIds = {
+        0: ['1-1', '1-2', '1-3'],
+        1: ['2-1', '2-2', '2-3', '2-4'],
+        2: ['3-1', '3-2', '3-3', '3-4'],
+        3: ['4-1', '4-2', '4-3', '4-4']
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState, checks: {} };
+          const parsed = JSON.parse(raw);
+          const step = Number.isInteger(parsed.currentStep)
+            ? Math.min(Math.max(parsed.currentStep, 0), TOTAL_PANELS - 1)
+            : 0;
+          return {
+            currentStep: step,
+            checks: parsed.checks && typeof parsed.checks === 'object' ? parsed.checks : {},
+            githubUsername: typeof parsed.githubUsername === 'string' ? parsed.githubUsername : ''
+          };
+        } catch {
+          return { ...defaultState, checks: {} };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota or private-mode restrictions
+        }
+      }
+
+      function announce(message) {
+        srAnnouncer.textContent = '';
+        window.requestAnimationFrame(() => {
+          srAnnouncer.textContent = message;
+        });
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2000);
+      }
+
+      function sanitizeUsername(value) {
+        return value.trim().replace(/^@+/, '').replace(/\s+/g, '');
+      }
+
+      function updateGitCommands() {
+        const cleaned = sanitizeUsername(state.githubUsername);
+        const user = cleaned || 'YOUR-USERNAME';
+        gitInitCmds.textContent = [
+          'git init',
+          'git add .',
+          'git commit -m "First version of my portfolio"',
+          'git branch -M main',
+          `git remote add origin https://github.com/${user}/my-portfolio.git`,
+          'git push -u origin main'
+        ].join('\n');
+      }
+
+      function getStepCounts(stepIndex) {
+        const ids = stepCheckIds[stepIndex] || [];
+        const done = ids.filter((id) => Boolean(state.checks[id])).length;
+        return { done, total: ids.length };
+      }
+
+      function updateProgressAndSummary() {
+        const allIds = Object.values(stepCheckIds).flat();
+        const totalChecks = allIds.length;
+        const doneChecks = allIds.filter((id) => Boolean(state.checks[id])).length;
+        const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+
+        progressEl.value = pct;
+        progressLabel.textContent = `${doneChecks}/${totalChecks} (${pct}%)`;
+
+        // Update stepper connector line based on active step
+        const linePct = (state.currentStep / (TOTAL_PANELS - 1)) * 100;
+        stepperLineFill.style.width = `${linePct}%`;
+
+        // Update each step's checklist badge and dot completion state
+        for (let i = 0; i < 4; i++) {
+          const { done, total } = getStepCounts(i);
+          const countEl = document.querySelector(`[data-count-for="${i}"]`);
+          if (countEl) {
+            countEl.textContent = `${done} / ${total} done`;
+            countEl.classList.toggle('is-all-done', done === total && total > 0);
+          }
+
+          const dot = dotButtons[i];
+          const circle = dot.querySelector(`[data-dot-circle="${i}"]`);
+          const isComplete = done === total && total > 0;
+          dot.classList.toggle('is-complete', isComplete);
+          if (isComplete && state.currentStep !== i) {
+            circle.innerHTML = CHECK_ICON;
+          } else {
+            circle.textContent = String(i + 1);
+          }
+        }
+
+        // Finish dot complete when all 4 steps are done
+        const finishDot = dotButtons[4];
+        finishDot.classList.toggle('is-complete', doneChecks === totalChecks && totalChecks > 0);
+
+        // Update summary cards on finish screen
+        const s0 = getStepCounts(0);
+        const s1 = getStepCounts(1);
+        const s2 = getStepCounts(2);
+        const s3 = getStepCounts(3);
+        const builtDone = s0.done === s0.total && s1.done === s1.total;
+        const ghDone = s2.done === s2.total;
+        const cfDone = s3.done >= 3; // first 3 are core; 4th is optional custom domain
+
+        setSummaryCard('sum-built', 'sum-built-text', builtDone,
+          `${s0.done + s1.done} of ${s0.total + s1.total} tasks checked. Installed Antigravity, used the Helium model, built your portfolio, and previewed it.`
+        );
+        setSummaryCard('sum-github', 'sum-github-text', ghDone,
+          `${s2.done} of ${s2.total} tasks checked. Your code is stored safely in my-portfolio with version history.`
+        );
+        setSummaryCard('sum-cloudflare', 'sum-cloudflare-text', cfDone,
+          `${s3.done} of ${s3.total} tasks checked (custom domain optional). Live with free HTTPS and auto-deploy on push.`
+        );
+
+        const finishLead = document.getElementById('finish-lead');
+        if (builtDone && ghDone && cfDone) {
+          finishLead.textContent = 'Awesome work! Your core setup is complete — your site is built, saved on GitHub, and live on Cloudflare. Check out ideas for what to do next.';
+        } else {
+          finishLead.textContent = `You have completed ${doneChecks} of ${totalChecks} checklist items. Jump back to any step anytime to finish the remaining items.`;
+        }
+      }
+
+      function setSummaryCard(cardId, textId, isComplete, description) {
+        const card = document.getElementById(cardId);
+        const text = document.getElementById(textId);
+        const badge = card.querySelector('.summary-badge');
+        card.classList.toggle('is-complete', isComplete);
+        text.textContent = description;
+        if (isComplete) {
+          badge.innerHTML = CHECK_ICON;
+        } else {
+          badge.textContent = cardId === 'sum-built' ? '1' : cardId === 'sum-github' ? '2' : '3';
+        }
+      }
+
+      function renderStep(stepIndex, options = { focusHeading: false, scrollTop: false }) {
+        state.currentStep = Math.min(Math.max(stepIndex, 0), TOTAL_PANELS - 1);
+        saveState();
+
+        panels.forEach((panel, idx) => {
+          const isActive = idx === state.currentStep;
+          panel.hidden = !isActive;
+          panel.classList.remove('is-entering');
+          if (isActive) {
+            void panel.offsetWidth; // trigger smooth entrance animation
+            panel.classList.add('is-entering');
+          }
+        });
+
+        dotButtons.forEach((btn, idx) => {
+          if (idx === state.currentStep) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        prevBtn.disabled = state.currentStep === 0;
+        const nextLabel = nextBtn.querySelector('.btn-label');
+
+        if (state.currentStep === TOTAL_PANELS - 1) {
+          nextBtn.style.visibility = 'hidden';
+          nextBtn.disabled = true;
+          navStatus.textContent = 'Summary';
+        } else {
+          nextBtn.style.visibility = 'visible';
+          nextBtn.disabled = false;
+          nextLabel.textContent = state.currentStep === 3 ? 'Finish' : 'Next';
+          navStatus.textContent = `Step ${state.currentStep + 1} of 4`;
+        }
+
+        updateProgressAndSummary();
+
+        const heading = document.getElementById(`step-${state.currentStep}-title`);
+        if (options.focusHeading && heading) {
+          heading.focus({ preventScroll: true });
+          announce(`${navStatus.textContent}: ${heading.textContent}`);
+        }
+        if (options.scrollTop) {
+          const stepper = document.querySelector('.stepper');
+          const header = document.querySelector('.site-header');
+          const offset = header ? header.offsetHeight + 16 : 100;
+          const y = stepper.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      }
+
+      function syncCheckboxesFromState() {
+        checkboxes.forEach((cb) => {
+          const id = cb.dataset.check;
+          const checked = Boolean(state.checks[id]);
+          cb.checked = checked;
+          const row = cb.closest('.check-row');
+          if (row) row.classList.toggle('is-checked', checked);
+        });
+      }
+
+      // Initialize copy button icons
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        const iconSlot = btn.querySelector('.copy-btn-icon');
+        if (iconSlot) iconSlot.innerHTML = COPY_ICON;
+      });
+
+      // Copy logic with fallback for file:// or older browsers
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {
+            // Fall through to execCommand fallback
+          }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      document.addEventListener('click', async (event) => {
+        const copyBtn = event.target.closest('.copy-btn');
+        if (copyBtn) {
+          const targetId = copyBtn.dataset.copyTarget;
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+
+          const ok = await copyText(targetEl.textContent);
+          const textSlot = copyBtn.querySelector('.copy-btn-text');
+          const iconSlot = copyBtn.querySelector('.copy-btn-icon');
+
+          if (ok) {
+            copyBtn.classList.add('is-copied');
+            if (textSlot) textSlot.textContent = 'Copied!';
+            if (iconSlot) iconSlot.innerHTML = CHECK_ICON;
+            showToast('Copied to clipboard!');
+            announce('Copied to clipboard');
+          } else {
+            if (textSlot) textSlot.textContent = 'Select & copy';
+            showToast('Could not auto-copy — select the text manually.');
+          }
+
+          clearTimeout(copyBtn._resetTimer);
+          copyBtn._resetTimer = setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            if (textSlot) textSlot.textContent = 'Copy';
+            if (iconSlot) iconSlot.innerHTML = COPY_ICON;
+          }, 2000);
+          return;
+        }
+
+        const goBtn = event.target.closest('[data-go-step]');
+        if (goBtn) {
+          const targetStep = Number(goBtn.dataset.goStep);
+          renderStep(targetStep, { focusHeading: true, scrollTop: true });
+        }
+      });
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.check;
+          state.checks[id] = cb.checked;
+          const row = cb.closest('.check-row');
+          if (row) row.classList.toggle('is-checked', cb.checked);
+          saveState();
+          updateProgressAndSummary();
+        });
+      });
+
+      ghInput.value = state.githubUsername;
+      ghInput.addEventListener('input', () => {
+        state.githubUsername = ghInput.value;
+        saveState();
+        updateGitCommands();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (state.currentStep > 0) {
+          renderStep(state.currentStep - 1, { focusHeading: true, scrollTop: true });
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (state.currentStep < TOTAL_PANELS - 1) {
+          renderStep(state.currentStep + 1, { focusHeading: true, scrollTop: true });
+        }
+      });
+
+      function openRestartDialog() {
+        if (typeof restartDialog.showModal === 'function') {
+          restartDialog.showModal();
+        } else {
+          if (window.confirm('Restart this guide? This will clear all saved progress.')) {
+            performRestart();
+          }
+        }
+      }
+
+      function performRestart() {
+        state = { currentStep: 0, checks: {}, githubUsername: '' };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        ghInput.value = '';
+        updateGitCommands();
+        syncCheckboxesFromState();
+        renderStep(0, { focusHeading: true, scrollTop: true });
+        showToast('Progress cleared — back at Step 1');
+        announce('Guide restarted. Back at Step 1.');
+      }
+
+      restartBtn.addEventListener('click', openRestartDialog);
+      finishRestartBtn.addEventListener('click', openRestartDialog);
+      cancelRestartBtn.addEventListener('click', () => restartDialog.close());
+      confirmRestartBtn.addEventListener('click', () => {
+        restartDialog.close();
+        performRestart();
+      });
+
+      // Allow clicking outside dialog backdrop to close
+      restartDialog.addEventListener('click', (event) => {
+        if (event.target === restartDialog) {
+          restartDialog.close();
+        }
+      });
+
+      // Boot
+      updateGitCommands();
+      syncCheckboxesFromState();
+      renderStep(state.currentStep, { focusHeading: false, scrollTop: false });
+    })();
+  </script>
+</body>
+</html>
